@@ -15,7 +15,7 @@
 の３つのフレームワークについて調査をしました。  
 その結果、「Riot.js + jquery」で実装したいと考えたため、導入のメリットデメリットをまとめます。
 
-#### Riot.jsとは？
+##### Riot.jsとは？
 React.jsを意識してView部分に特化して作られた超軽量フレームワーク。
 JSXというJavaScript(JSX)の中に、HTMLを書く独自のプリコンパイルの仕組みを取り入れているReact.jsに対してHTMLの中にJavascriptやCSSを書く仕組みを取り入れている。
 
@@ -37,11 +37,11 @@ JSXというJavaScript(JSX)の中に、HTMLを書く独自のプリコンパイ�
       }
     </todo>
 
-#### Riot.js　vs Vue.js and React.js
+##### Riot.js　vs Vue.js and React.js
 [What are the best JavaScript libraries for building a UI ?](http://www.slant.co/topics/3286/compare/~react_vs_vue-js_vs_riot)
 こちらのサイトを参考にしてRiot.jsを導入した際、他の二つのフレームワークと比較した時に、メリットとなる点を挙げます
 
-1. 軽量  
+###### 軽量  
 react.min.js 約43kb  
 vue.min.js   約25kb  
 riot.min.js  約9kb  
@@ -119,13 +119,9 @@ riot.js
 
 Riotでは、HTMLとJavaScriptはより見慣れた形であらわれます。どちらも、同じコンポーネントのもとにありますが、きちんとそれぞれが分けられています。HTMLはJavaScriptのテンプレート変数(expressions)と混ぜることができます。
 
-また、現状のUIは数字の桁数や文字量などにおいてほとんどが、「最大文字数」「最小文字数」「要素のトルツメ」が全く考慮されていない状態だと思います。  
-そのため、今のところ個人的にはhtmlとcssとjsのみのパターンを考慮したモックアップを作成し、パターンをいつでも確認できるリポジトリが必要と考えています。
-そのため、生のhtmlとcssとJavaScriptに一番近いかつ分離した書き方ができるriot.jsが良いと考えています。
-
 再利用可能なコンポーネントとして分離しつつも、レイアウトとロジックを分けるのに一番すっきりした文法を取れる。
 
-#### 実装例
+###### 実装例
 今回は、HA内のadminaccsのログイン画面をサンプルに当てます。
 
 loginForm.html
@@ -215,10 +211,34 @@ AdminAccsLogin.prototype = {
 }
 ```
 
-このように実装にかなり自由度があるが、フロントの処理の流れを明確にしておくことで、チーム内の誰が作っても品質を担保できるように,また複数人で一つの機能を実装する際に制約を保つことで効率良く開発できるようにする。
+実装にかなり自由度があるため、フロントの処理の流れを明確にしておくことで、チーム内の誰が作っても品質を担保できるように、また複数人で一つの機能を実装する際に制約を保つことで効率良く開発できるようにする。
+また、html、cssのコーディング規約を別途作成し、html,cssの品質を担保します。
 
-3. jQueryとの共存
+###### jQueryとの共存  
 どのフレームワークもviewの部分に特化しているためアニメーションに弱いが、おそらく今後jqueryがまだ必要な部分が出てくると思われます。
 その際reactとjqueryはお互いDOMを触りに行くため必要に応じて複雑な制御が必要になる可能性がある。
+現在はデザインが不確定な状態でもし後々どんどん複雑なアニメーションが追加されていった場合reactとjqueryのプラグインも上記の理由から相性が悪いです。
+一方riot.jsは「どのブラウザやどんな環境でも動くように」と作られているためjqueryとの共存も可能です。また、今jqueryをバッサリ切るということは既存の処理は大抵jqueryが使われているため、工数が格段に跳ね上がり得策ではないと思われます。
 
 [http://recruit.gmo.jp/engineer/jisedai/blog/react-with-jquery/](http://recruit.gmo.jp/engineer/jisedai/blog/react-with-jquery/)
+
+その点riot.jsは「jqueryの必要を減らす」という考え方なため、極力使わない考えだが(必要以上、使用しないコードは入れたくない)万が一必要になった際に共存できる。
+
+###### まとめ  
+最終的には上記の実装例で実装していき、その後既存のJavaScriptを含め、riot.jsのイベントハンドラの考えで順次実装していき(現状助長なコードやロジックが含まれていると考えている)たいと考えています。
+
+```
+<login>
+  <form onsubmit={ submit }
+
+  </form>
+
+  // this method is called when above from is submitted
+  submit(e) {
+
+  }
+</login>
+```
+
+また、松田さんが理想とおっしゃっていた「phpからはjsonのみを返すように」というのは今後サーバーサイドのロジックが変わっていくにつれて実装していくことになると思います。  
+その際にはreact.jsを使って中のロジックをまた合わせて変えていくのがいいと思いました。
