@@ -135,7 +135,7 @@ loginForm.html
   <loginForm></loginForm><!-- 今回のカスタムタグを設置 -->
 </div>
 <script>
-  <!-- riot.mountでレンダリングする。またphpからの値を受け取る必要がある場合はここで行けとり、<loginForm></loginForm>のプロパティとして渡す。 -->
+  <!-- riot.mountでレンダリングする。またphpからの値を受け取る必要がある場合はここで受けとり、<loginForm></loginForm>のプロパティとして渡す。 -->
   riot.mount('loginForm', {
     showAttentionText: '<?php _ECHO(com_isEmptyString($_g_controller->message)) ?>'
   });
