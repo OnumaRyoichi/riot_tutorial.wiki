@@ -146,34 +146,39 @@ loginForm.tag
 ※スタイルに関するclassは省略
 ```
 <loginForm>
-  <div class="jsc_loginFormWrap">
-    <div class="">
-      <p class="">Accs Admin</p>
-    </div>
-    <form id="input_form" class="">
-      <inputTextField props={ inputOpts.id } />
-      <inputTextField props={ inputOpts.password } />
-      <div if={ !opts.showAttentionText }>
-        <p class="jsc_loginAttentionText">メールアドレスおよびパスワードを<br>再度ご確認ください。</p>
-      </div>
-    </form>
-    <div class="">
-	<button id="testLoginButton" class="" type="submit" class="login_btn">LOGIN</button>
-    </div>
-  </div>
-  <script>
-    <!-- inputTextFieldのプロパティ -->
-    this.inputOpts = {
-      id: { id: 'txtAdminLoginId', type: 'text', text: 'LOGIN ID' },
-      password: { id: 'txtAdminPassword', type: 'password', text: 'PASSWORD' }
-    }
-    <!-- ロジックはタグをマウントした後にインスタンスを生成する -->
-　　　　　　　　<!-- jqueryと共存させる -->
-    this.on('mount', function() {
-      new adminAccs();
-      new AdminAccsLogin();
-    })
-  </script>
+　　<div class="">
+　　　　<div class="">
+　　　　　　<p class="">Accs Admin</p>
+　　　　　　</div>
+　　　　　<form id="input_form" class="">
+　　　　　　　　<inputTextField props={ inputOpts.id } />
+　　　　　　　　<inputTextField props={ inputOpts.password } />
+　　　　　　　　<div if={ !opts.showAttentionText }>
+　　　　　　　　　　<p class="jsc_loginAttentionText loginAttentionText">メールアドレスおよびパスワードを<br>再度ご確認ください。</p>
+　　　　　　　　</div>
+　　　　　　</form>
+　　　　　　<div class="mdl-card__actions mdl-card--border">
+　　　　　　　　<rippleButton props={ buttonOpts.login } />
+　　　　　　</div>
+　　　　</div>
+　　　　<script>
+　　　　　　this.inputOpts = {
+　　　　　　　　id: { id: 'txtAdminLoginId', type: 'text', text: 'LOGIN ID' },
+　　　　　　　　password: { id: 'txtAdminPassword', type: 'password', text: 'PASSWORD' },
+　　　　　　}
+　　　　　　this.buttonOpts = {
+　　　　　　　　login: {
+　　　　　　　　　　text: 'LOGIN',
+　　　　　　　　　　onClickEvent: function() {
+　　　　　　　　　　　　controller_submit('adminaccs', 'login');
+　　　　　　　　　　}
+　　　　　　　　}
+　　　　　　}
+　　　　　　this.on('mount', function() {
+　　　　　　　　// 外部のJavaScriptファイルのメソッドを呼び出す場合に記述
+　　　　　　　　new adminAccs();
+　　　　　　})
+　　</script>
 </loginForm>
 ```
 
@@ -185,6 +190,75 @@ inputTextField.tag
     <label class="" for={ opts.props.id }>{ opts.props.text }</label>
   </div>
 </inputTextField>
+```
+
+rippleButton.tag
+```
+<rippleButton class="rippleButton">
+  <button class="ripple general_floatRight" type="submit" onMousedown={ rippleEffect } onClick={ opts.props.onClickEvent }>
+    <span class="ripple__efect"></span>
+    { opts.props.text }
+  </button>
+  <style>
+    .ripple {
+      margin: 20px;
+      background-color: #f7f7f7;
+      height: 100px;
+      width: 200px;
+      text-align: center;
+      line-height: 100px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .ripple__efect {
+      width: 150px;
+      height: 150px;
+      position: absolute;
+      border-radius: 100%;
+      pointer-events: none;
+      transform: scale(0);
+      opacity: 0;
+      background: #999999;
+    }
+    .ripple__efect.is-show {
+      animation: ripple 0.5s ease-out;
+    }
+    @keyframes ripple {
+      from {
+        opacity: 1;
+      }
+      to {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+  </style>
+  <script>
+    rippleEffect(e) {
+      var _self = e.target;
+      var x = e.offsetX;
+      var y = e.offsetY;
+
+      var $effect = $(e.target).find('.ripple__efect');
+      var w = $effect.width();
+      var h = $effect.height();
+
+      $effect.css({
+        left: x - w / 2,
+        top: y - h / 2
+      });
+
+      if(!$effect.hasClass('is-show')) {
+        $effect.addClass('is-show');
+
+        setTimeout(function() {
+          $effect.removeClass('is-show');
+        }, 500);
+      }
+    }
+  </script>
+</rippleButton>
 ```
 
 adminaccs.js
